@@ -12,13 +12,13 @@
             || $myUnpaidSideBetReceivables->isNotEmpty();
     @endphp
 
-    <div class="space-y-4">
+    <div class="space-y-5">
         <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Bảng điều khiển</h1>
 
         @auth
             <div class="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <section aria-labelledby="dashboard-stats-heading" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs">
-                    <div class="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5 sm:px-5">
+                <section aria-labelledby="dashboard-stats-heading" class="flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white shadow-xs">
+                    <div class="flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-5">
                         <h2 id="dashboard-stats-heading" class="text-base font-bold text-gray-900">Thành tích của bạn</h2>
                         <a href="{{ route('members.show', $dashboardUser->username) }}"
                             class="group inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -29,18 +29,24 @@
                         </a>
                     </div>
                     @include('dashboard.summary-metrics', [
-                        'columns' => 'lg:grid-cols-4',
+                        'columns' => 'sm:grid-cols-4',
                         'metrics' => [
-                            ['Số trận', $myStats['total_matches'], 'bg-gray-100 text-gray-700', 'text-gray-900', 'M8 7h8m-8 5h8m-8 5h5M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z'],
-                            ['Trận thắng', $myStats['wins'], 'bg-green-50 text-green-700', 'text-green-700', 'M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3'],
-                            ['Trận thua', $myStats['losses'], 'bg-red-50 text-red-700', 'text-red-700', 'm4 7 6 6 4-4 6 6m-5 0h5v-5'],
-                            ['Tỷ lệ thắng', $myStats['win_rate'].'%', 'bg-primary-soft text-primary', 'text-primary', 'M6 18 18 6M9 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'],
+                            ['Số trận', $myStats['total_matches'], 'bg-gray-200/70 text-gray-700', 'text-gray-900', 'M8 7h8m-8 5h8m-8 5h5M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', false],
+                            ['Trận thắng', $myStats['wins'], 'bg-green-100 text-green-800', 'text-green-800', 'M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3', false],
+                            ['Trận thua', $myStats['losses'], 'bg-red-100 text-red-800', 'text-red-800', 'm4 7 6 6 4-4 6 6m-5 0h5v-5', false],
+                            ['Tỷ lệ thắng', $myStats['win_rate'].'%', 'bg-blue-100 text-blue-800', 'text-blue-800', 'M6 18 18 6M9 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', false],
                         ],
                     ])
+                    @if($myStats['recent_results'])
+                        <div class="mt-auto flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2 text-xs sm:px-5">
+                            <span class="font-medium text-gray-600">{{ count($myStats['recent_results']) }} trận gần nhất của bạn</span>
+                            @include('leaderboard.recent-results', ['results' => $myStats['recent_results'], 'showLabels' => true])
+                        </div>
+                    @endif
                 </section>
 
-                <section aria-labelledby="dashboard-payments-heading" aria-describedby="dashboard-payments-note" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs">
-                    <div class="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5 sm:px-5">
+                <section aria-labelledby="dashboard-payments-heading" class="flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white shadow-xs">
+                    <div class="flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 pt-3 sm:px-5">
                         <h2 id="dashboard-payments-heading" class="text-base font-bold text-gray-900">Trả kèo</h2>
                         @if($matchesToPay->isNotEmpty() || $matchesAwaitingReceipt->isNotEmpty() || $myUnpaidSideBets->isNotEmpty())
                             <a href="#tong-quan-keo" class="rounded-sm text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -48,20 +54,20 @@
                             </a>
                         @endif
                     </div>
-                    <p id="dashboard-payments-note" class="sr-only">Kèo đã trả bao gồm kèo đang chờ đối thủ xác nhận.</p>
                     @include('dashboard.summary-metrics', [
                         'metrics' => [
-                            ['Kèo đã trả', $dashboardUser->paid_debts_count, 'bg-green-50 text-green-700', 'text-green-700', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM8 12l3 3 5-6'],
-                            ['Kèo chưa trả', $dashboardUser->unpaid_debts_count, 'bg-amber-50 text-amber-800', 'text-amber-900', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-5v5l3 2'],
+                            ['Kèo chưa trả', $dashboardUser->unpaid_debts_count, 'bg-amber-100 text-amber-900', 'text-amber-900', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-5v5l3 2', $dashboardUser->unpaid_debts_count > 0],
+                            ['Kèo đã trả', $dashboardUser->paid_debts_count, 'bg-green-100 text-green-800', 'text-green-800', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM8 12l3 3 5-6', false],
                         ],
                     ])
+                    <p class="mt-auto flex min-h-11 items-center border-t border-gray-100 px-4 py-2 text-xs text-gray-600 sm:px-5">Kèo đã trả bao gồm kèo đang chờ xác nhận.</p>
                 </section>
             </div>
         @endauth
 
-        <div class="grid items-start gap-4 {{ $hasDashboardTasks ? 'xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : '' }}">
+        <div class="grid items-start gap-4 {{ $hasDashboardTasks ? 'xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]' : '' }}">
             @if($hasDashboardTasks)
-                <section id="tong-quan-keo" aria-labelledby="dashboard-tasks-heading" class="min-w-0 scroll-mt-20 rounded-xl border border-gray-200 bg-white shadow-xs">
+                <section id="tong-quan-keo" aria-labelledby="dashboard-tasks-heading" class="min-w-0 scroll-mt-20 rounded-2xl border border-gray-200 bg-white shadow-xs">
                     <h2 id="dashboard-tasks-heading" class="border-b border-gray-100 px-4 py-3.5 text-base font-bold text-gray-900 sm:px-5">Việc cần xử lý</h2>
                     <div class="space-y-3 px-4 py-3.5 sm:px-5">
                         @if($myPendingMatches->isNotEmpty())
@@ -170,8 +176,11 @@
                         @endif
 
                         @if($matchesToPay->isNotEmpty())
-                            <div id="keo-can-tra" class="scroll-mt-20 rounded-lg border border-gray-200">
-                                <h3 class="px-3 py-2.5 text-sm font-semibold text-gray-900">Kèo cần trả</h3>
+                            <div id="keo-can-tra" class="scroll-mt-20 overflow-hidden rounded-lg border border-amber-200">
+                                <h3 class="flex items-center justify-between gap-2 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-900">
+                                    Kèo cần trả
+                                    <span class="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs tabular-nums">{{ $matchesToPay->total() }}</span>
+                                </h3>
                                 @include('dashboard.prize-payment-list', ['paymentMatches' => $matchesToPay])
                                 @include('dashboard.list-pagination', ['paginator' => $matchesToPay, 'paginationLabel' => 'kèo cần trả'])
                             </div>
@@ -229,9 +238,10 @@
                         <!-- If there are unpaid receivables (kèo người khác chưa trả cho bạn), show list! -->
                         @if($myUnpaidReceivables->isNotEmpty())
                             <div id="keo-cho-nhan" class="scroll-mt-20 rounded-lg border border-gray-200 px-3 py-2.5">
-                                <div class="mb-2.5 flex items-center gap-2 text-sm font-semibold text-gray-900">
-                                    <span>Kèo chờ nhận</span>
-                                </div>
+                                <h3 class="flex items-center justify-between gap-2 text-sm font-semibold text-gray-900">
+                                    Kèo chờ nhận
+                                    <span class="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700 tabular-nums">{{ $myUnpaidReceivables->total() }}</span>
+                                </h3>
                                 <div class="divide-y divide-gray-100">
                                     @foreach($myUnpaidReceivables as $recMatch)
                                         @php
@@ -360,11 +370,11 @@
                             </div>
                         @endif
                         @if($matchesAwaitingReceipt->isNotEmpty())
-                            <details id="keo-da-tra" open class="group scroll-mt-20 rounded-lg border border-gray-200 bg-gray-50/70">
+                            <details id="keo-da-tra" @if(request()->has($matchesAwaitingReceipt->getPageName())) open @endif class="group scroll-mt-20 rounded-lg border border-gray-200 bg-gray-50/70">
                                 <summary class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-gray-700 list-none hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                                     <span class="min-w-0 flex-1">Đã trả · chờ xác nhận</span>
                                     <span class="rounded-md bg-white px-1.5 py-0.5 text-xs text-gray-700 tabular-nums">{{ $matchesAwaitingReceipt->total() }}</span>
-                                    <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <svg class="size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
                                     </svg>
                                 </summary>
@@ -378,7 +388,7 @@
                 <p id="tong-quan-keo" class="scroll-mt-20 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600 sm:px-5">Hiện không có việc cần xử lý.</p>
             @endif
 
-            <section id="tran-gan-day" aria-labelledby="dashboard-recent-heading" class="min-w-0 scroll-mt-20 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs">
+            <section id="tran-gan-day" aria-labelledby="dashboard-recent-heading" class="min-w-0 scroll-mt-20 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3.5 sm:px-5">
                     <h2 id="dashboard-recent-heading" class="text-base font-bold text-gray-900">Trận gần đây</h2>
                     <a href="{{ route('matches.index') }}"
@@ -399,14 +409,15 @@
                             $statusStyle = match ($match->status) {
                                 'pending' => 'bg-amber-50 text-amber-800',
                                 'disputed' => 'bg-red-50 text-red-800',
+                                'confirmed', 'resolved' => 'bg-emerald-50 text-emerald-800',
                                 default => 'bg-gray-100 text-gray-700',
                             };
                         @endphp
                         <li>
                             <a href="{{ route('matches.show', $match->id) }}" aria-haspopup="dialog"
-                                class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 px-4 py-3 transition hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:gap-3 sm:px-5">
+                                class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 px-4 py-2.5 transition hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:gap-3 sm:px-5">
                                 <div class="min-w-0">
-                                    @include('dashboard.match-result', ['match' => $match])
+                                    @include('dashboard.match-result', ['match' => $match, 'viewerId' => $dashboardUser->id])
                                     @if($match->prize)
                                         <p class="mt-1 text-xs text-gray-600 wrap-anywhere">{{ $match->prize }}</p>
                                     @endif
