@@ -632,10 +632,12 @@ test('dashboard paginates settled prizes and recent matches independently', func
         'prize_status' => 'paid',
     ]);
 
-    $this->actingAs($viewer)->get(route('dashboard'))
+    $dashboard = $this->actingAs($viewer)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('awaiting_page=2#keo-da-tra', false)
         ->assertSee('recent_page=2#tran-gan-day', false);
+
+    expect($dashboard->getContent())->not->toMatch('/<details\b[^>]*\bid="keo-da-tra"[^>]*\sopen\b/');
 
     $response = $this->get(route('dashboard', ['awaiting_page' => 999, 'recent_page' => 1]));
 
@@ -647,6 +649,8 @@ test('dashboard paginates settled prizes and recent matches independently', func
         ->assertViewHas('recentMatches', fn (LengthAwarePaginator $paginator): bool => $paginator->currentPage() === 1
             && $paginator->count() === 8
             && $paginator->getCollection()->first()->id === $matches->last()->id);
+
+    expect($response->getContent())->toMatch('/<details\b[^>]*\bid="keo-da-tra"[^>]*\sopen\b/');
 
     $this->get(route('dashboard', ['recent_page' => 999]))
         ->assertOk()
